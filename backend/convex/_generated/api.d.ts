@@ -8,7 +8,8 @@
  * @module
  */
 
-import type * as posts from "../posts.js";
+import type * as blogs from "../blogs.js";
+import type * as payments from "../payments.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +18,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  posts: typeof posts;
+  blogs: typeof blogs;
+  payments: typeof payments;
 }>;
 
 /**

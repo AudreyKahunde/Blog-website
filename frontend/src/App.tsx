@@ -4,7 +4,6 @@ import { Footer } from "./components/Footer";
 import { Home } from "./pages/Home";
 import { BlogDetailsPage } from "./pages/BlogDetailsPage";
 
-// Import the Admin layout and pages
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminBlogsPage } from "./pages/admin/AdminBlogsPage";
 import { AdminTransactionsPage } from "./pages/admin/AdminTransactionsPage";
@@ -17,25 +16,35 @@ function App() {
       <div className="min-h-screen bg-white font-sans text-slate-900">
         <div className="mx-auto max-w-[10000px] bg-white border overflow-hidden min-h-screen flex flex-col">
           <Routes>
-            {/* PUBLIC ROUTES (Uses your existing Navbar & Footer) */}
-            <Route path="/" element={
-              <>
-                <Navbar />
-                <main className="flex-1"><Home /></main>
-                <Footer />
-              </>
-            } />
+            {/* PUBLIC: Home */}
+            <Route
+              path="/"
+              element={
+                <>
+                  <Navbar />
+                  <main className="flex-1">
+                    <Home />
+                  </main>
+                  <Footer />
+                </>
+              }
+            />
 
-            {/* BLOG DETAILS ROUTE — matches /blog?id=... */}
-            <Route path="/blog" element={
-              <>
-                <Navbar />
-                <main className="flex-1"><BlogDetailsPage /></main>
-                <Footer />
-              </>
-            } />
+            {/* PUBLIC: Blog Details (slug based) */}
+            <Route
+              path="/blog/:slug"
+              element={
+                <>
+                  <Navbar />
+                  <main className="flex-1">
+                    <BlogDetailsPage />
+                  </main>
+                  <Footer />
+                </>
+              }
+            />
 
-            {/* ADMIN ROUTES (Uses the Admin Layout) */}
+            {/* ADMIN */}
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminBlogsPage />} />
               <Route path="transactions" element={<AdminTransactionsPage />} />

@@ -7,6 +7,11 @@
     "dev:backend": "pnpm --dir backend exec convex dev"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "concurrently": "^9.1.0"
+  },
+  "dependencies": {
+    "editorjs-react-renderer": "^3.5.2",
+    "zod": "^4.6.7"
   }
 }

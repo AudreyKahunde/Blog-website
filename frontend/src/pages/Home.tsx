@@ -13,19 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { useQuery } from "convex/react";
 import { api } from "../../../backend/convex/_generated/api";
-import { ConvexImage } from "../components/ConvexImage";
-
-// Helper function to calculate reading time
-function calculateReadTime(content: string) {
-  const wordsPerMinute = 200;
-  const words = content.trim().split(/\s+/).length;
-  const minutes = Math.ceil(words / wordsPerMinute);
-  return `${minutes} min read`;
-}
 
 export function Home() {
   const navigate = useNavigate();
-  const posts = useQuery(api.posts.listPublished);
+  // Fetching from the new "blogs" table
+  const blogs = useQuery(api.blogs.getBlogs, {});
 
   return (
     <div className="flex flex-col text-slate-900">
@@ -160,30 +152,31 @@ export function Home() {
           {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Loading State */}
-            {posts === undefined && (
+            {blogs === undefined && (
               <div className="col-span-1 md:col-span-3 py-12 text-center text-slate-500 animate-pulse">
-                Loading posts from Convex...
+                Loading blogs from Convex...
               </div>
             )}
 
             {/* Empty State */}
-            {posts !== undefined && posts.length === 0 && (
+            {blogs !== undefined && blogs.length === 0 && (
               <div className="col-span-1 md:col-span-3 py-12 text-center text-slate-500">
-                No published posts yet. Create one in the terminal!
+                No published blogs yet. Create one in the admin portal!
               </div>
             )}
 
             {/* Render Real Posts */}
-            {posts?.map((post) => (
+            {blogs?.map((blog) => (
               <Card
-                key={post._id}
+                key={blog._id}
                 className="group flex h-full flex-col gap-0 overflow-hidden rounded-xl border-slate-200 bg-white p-0 py-0 shadow-sm transition-shadow hover:shadow-md"
               >
                 {/* Image */}
                 <div className="aspect-16/10 w-full overflow-hidden bg-slate-100">
-                  {post.imageId ? (
-                    <ConvexImage
-                      storageId={post.imageId}
+                  {blog.coverImageUrl ? (
+                    <img
+                      src={blog.coverImageUrl}
+                      alt={blog.coverImageData?.alt || blog.title}
                       className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   ) : (
@@ -197,12 +190,12 @@ export function Home() {
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="outline" className="text-[10px] font-medium border-slate-200 text-slate-500 rounded-full px-2.5">
-                      Article
+                      {blog.category}
                     </Badge>
 
-                    {post.price && post.price > 0 ? (
+                    {blog.subscriptionMode === "paid" ? (
                       <Badge className="bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 text-[10px] font-semibold rounded-full px-2.5">
-                        PREMIUM &middot; {post.currency || "UGX"} {post.price.toLocaleString()}
+                        PREMIUM &middot; {blog.price.currency} {blog.price.amount.toLocaleString()}
                       </Badge>
                     ) : (
                       <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[10px] font-semibold rounded-full px-2.5">
@@ -213,15 +206,15 @@ export function Home() {
 
                   <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
                     <Clock aria-hidden="true" className="size-3 shrink-0" />
-                    <span>Recent &middot; {calculateReadTime(post.content)}</span>
+                    <span>Recent &middot; {blog.readTime}</span>
                   </div>
 
                   <h3 className="mt-2 font-['Playfair_Display'] text-[17px] leading-snug font-semibold tracking-tight text-slate-900">
-                    {post.title}
+                    {blog.title}
                   </h3>
 
                   <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-slate-500">
-                    {post.content}
+                    {blog.subtitle}
                   </p>
 
                   <div className="mt-4 border-t border-slate-200/70 pt-3.5">
@@ -229,7 +222,7 @@ export function Home() {
                       type="button"
                       variant="link"
                       size="sm"
-                      onClick={() => navigate(`/blog?id=${post._id}`)}
+                      onClick={() => navigate(`/blog/${blog.slug}`)}
                       className="h-auto gap-1.5 p-0 text-xs font-medium text-blue-600 hover:no-underline"
                     >
                       <span>Read</span>
