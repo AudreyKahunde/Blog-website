@@ -7,6 +7,22 @@ interface PaywallProps {
   onUnlock: (email: string, phone: string, network: string) => void;
 }
 
+const formatPhoneNumber = (value: string) => {
+  // Remove all non-digit characters
+  const digits = value.replace(/\D/g, "");
+
+  // Limit to 9 digits (Ugandan local format)
+  const limited = digits.slice(0, 9);
+
+  // Format as "XXX XXX XXX"
+  const parts: string[] = [];
+  if (limited.length > 0) parts.push(limited.slice(0, 3));
+  if (limited.length > 3) parts.push(limited.slice(3, 6));
+  if (limited.length > 6) parts.push(limited.slice(6, 9));
+
+  return parts.join(" ");
+};
+
 export function Paywall({ price, onUnlock }: PaywallProps) {
   const [network, setNetwork] = useState<"MTN" | "Airtel">("MTN");
   const [email, setEmail] = useState("");
@@ -14,7 +30,9 @@ export function Paywall({ price, onUnlock }: PaywallProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onUnlock(email, phone, network);
+
+    const cleanPhone = phone.replace(/\s/g, "");
+    onUnlock(email, cleanPhone, network);
   };
 
   return (
@@ -122,7 +140,7 @@ export function Paywall({ price, onUnlock }: PaywallProps) {
                 required
                 placeholder="712 345 678"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(formatPhoneNumber(e.target.value))}
                 className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-r-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
