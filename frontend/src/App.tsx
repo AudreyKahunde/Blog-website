@@ -32,7 +32,7 @@ function App() {
 
             {/* PUBLIC: Blog Details (slug based) */}
             <Route
-              path="/blog/:slug"
+              path="/blog"
               element={
                 <>
                   <Navbar />

@@ -16,7 +16,7 @@ import { api } from "../../../backend/convex/_generated/api";
 
 export function Home() {
   const navigate = useNavigate();
-  // Fetching from the new "blogs" table
+  
   const blogs = useQuery(api.blogs.getBlogs, {});
 
   return (
@@ -222,7 +222,7 @@ export function Home() {
                       type="button"
                       variant="link"
                       size="sm"
-                      onClick={() => navigate(`/blog/${blog.slug}`)}
+                      onClick={() => navigate(`/blog?slug=${blog.slug}`)}
                       className="h-auto gap-1.5 p-0 text-xs font-medium text-blue-600 hover:no-underline"
                     >
                       <span>Read</span>

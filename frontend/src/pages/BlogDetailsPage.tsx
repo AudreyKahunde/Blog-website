@@ -1,13 +1,14 @@
-import { useParams, Link } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { useQuery, useMutation, useAction } from "convex/react";
-import { api } from "../../../backend/convex/_generated/api"; // Check your path!
+import { api } from "../../../backend/convex/_generated/api"; 
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Paywall } from "../components/Paywall"; // Check your path!
+import { Paywall } from "../components/Paywall"; 
 import { toast } from "sonner";
 
 export function BlogDetailsPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const [params] = useSearchParams();
+  const slug = params.get("slug");
   
   const userId = "temp-user-123"; 
 
@@ -18,6 +19,17 @@ export function BlogDetailsPage() {
 
   const recordPurchase = useMutation(api.blogs.recordPurchase);
   const initiatePayment = useAction(api.payments.initiatePayment); 
+
+  if (!slug) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center text-slate-500 gap-4">
+        <p>No article selected.</p>
+        <Link to="/">
+          <Button variant="outline">Go back home</Button>
+        </Link>
+      </div>
+    );
+  }
 
   if (post === undefined) {
     return (
